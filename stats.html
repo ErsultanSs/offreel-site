@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Offreel — аналитика</title>
+<link rel="icon" href="assets/icon-light.png">
+<style>
+:root { --bg: #F2EEE8; --card: #FBF9F5; --line: rgba(28,27,25,.09); --ink: #1C1B19; --dim: #8F8A82; --ink2: #57534D; --clay: #C2602A; --clay2: #E98A55; --green: #2E8B57; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 16px 60px; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1180px; margin: 0 auto; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+h1 { margin: 0; font-size: 26px; letter-spacing: -.035em; display: flex; align-items: center; gap: 12px; }
+h1 svg { height: 18px; }
+h1 small { font-size: 13px; color: var(--dim); font-weight: 500; letter-spacing: 0; }
+.tabs { display: flex; gap: 3px; background: #E8E2D8; padding: 3px; border-radius: 12px; }
+.tabs button { border: 0; background: none; color: var(--ink2); font: 600 13px/1 inherit; padding: 9px 13px; border-radius: 9px; cursor: pointer; }
+.tabs button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.owner { border: 1px solid var(--line); background: var(--card); color: var(--ink2); font: 500 12.5px/1 inherit; padding: 9px 12px; border-radius: 10px; cursor: pointer; }
+.owner.on { color: var(--green); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 15px 17px; }
+.kpi b { display: block; font-size: 30px; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.kpi.hot b { color: var(--clay); }
+.kpi span { color: var(--dim); font-size: 12.5px; }
+.kpi em { font-style: normal; color: var(--clay); font-size: 12.5px; margin-left: 4px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 15px 17px; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { margin: 0 0 11px; font-size: 14px; font-weight: 650; display: flex; justify-content: space-between; gap: 8px; }
+.card h2 i { font-style: normal; color: var(--dim); font-weight: 500; font-size: 12px; }
+.rows { display: flex; flex-direction: column; gap: 3px; }
+.row { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 6px 9px; border-radius: 8px; overflow: hidden; font-variant-numeric: tabular-nums; }
+.row::before { content: ""; position: absolute; inset: 0; width: var(--w); background: rgba(194,96,42,.13); border-radius: 8px; }
+.row > * { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .n { font-weight: 650; }
+.row .n small { color: var(--dim); font-weight: 500; margin-left: 8px; }
+.empty { color: var(--dim); font-size: 13px; padding: 6px 2px; }
+.chart { width: 100%; height: 220px; display: block; }
+.legend { display: flex; gap: 16px; color: var(--dim); font-size: 12px; margin-top: 6px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.funnel { display: flex; flex-direction: column; gap: 7px; }
+.step { display: grid; grid-template-columns: 130px 1fr 92px; align-items: center; gap: 10px; }
+.step .bar { height: 24px; border-radius: 7px; background: linear-gradient(90deg, var(--ink), #4a4741); min-width: 3px; }
+.step:last-child .bar { background: linear-gradient(90deg, var(--clay), var(--clay2)); }
+.step b { text-align: right; font-variant-numeric: tabular-nums; }
+.step small { color: var(--dim); font-weight: 500; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); font-size: 13px; }
+th { color: var(--dim); font-weight: 500; font-size: 12px; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 650; }
+.tag.pv { background: #EAE5DC; color: var(--ink2); } .tag.as { background: rgba(194,96,42,.15); color: var(--clay); }
+.note { color: var(--dim); font-size: 12.5px; margin-top: 18px; line-height: 1.6; }
+.note code { background: #E8E2D8; padding: 1px 6px; border-radius: 5px; color: var(--ink); }
+#err { color: var(--ink2); padding: 40px 0; font-size: 15px; }
+@media (max-width: 520px) { .step { grid-template-columns: 96px 1fr 76px; } .kpi b { font-size: 25px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><svg viewBox="232 345 560 351"><rect x="232" y="345" width="560" height="74" rx="37" fill="#1C1B19"/><rect x="232" y="475" width="560" height="74" rx="37" fill="#1C1B19"/><rect x="232" y="605" width="340" height="74" rx="37" fill="#1C1B19"/><circle cx="672" cy="642" r="54" fill="#C2602A"/></svg>Аналитика <small id="range"></small></h1>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <button class="owner" id="owner"></button>
+      <div class="tabs" id="tabs"><button data-d="1">Сегодня</button><button data-d="7">7 дней</button><button data-d="30">30 дней</button><button data-d="90">90 дней</button></div>
+    </div>
+  </header>
+  <div id="err" hidden></div>
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <section class="card wide"><h2>По дням <i>UTC</i></h2><svg class="chart" id="chart"></svg>
+        <div class="legend"><span><i style="background:#CFC7BA"></i>Посетители</span><span><i style="background:var(--ink)"></i>С iPhone</span><span><i style="background:var(--clay)"></i>Нажали App Store</span></div></section>
+      <section class="card"><h2>Воронка <i>уникальные</i></h2><div class="funnel" id="funnel"></div></section>
+      <section class="card"><h2>Источники <i>визиты · клики App Store · конверсия</i></h2><div id="sources"></div></section>
+      <section class="card"><h2>Докуда дошли <i>секции страницы</i></h2><div id="sections"></div></section>
+      <section class="card"><h2>Какая кнопка App Store</h2><div id="placements"></div></section>
+      <section class="card"><h2>Страны <i>визиты · клики</i></h2><div id="countries"></div></section>
+      <section class="card"><h2>Города</h2><div id="cities"></div></section>
+      <section class="card"><h2>Устройство</h2><div id="devices"></div></section>
+      <section class="card"><h2>Система</h2><div id="os"></div></section>
+      <section class="card"><h2>Браузер <i>включая встроенные в приложения</i></h2><div id="browsers"></div></section>
+      <section class="card"><h2>Сколько смотрели</h2><div id="time"></div></section>
+      <section class="card"><h2>Докуда долистали</h2><div id="scroll"></div></section>
+      <section class="card"><h2>Другие клики <i>меню, FAQ, звук, подвал</i></h2><div id="clicks"></div></section>
+      <section class="card"><h2>Блок «Your plan» <i>что выбирали</i></h2><div id="plan"></div></section>
+      <section class="card"><h2>Сайты-источники</h2><div id="referrers"></div></section>
+      <section class="card"><h2>Кампании <i>utm_campaign</i></h2><div id="campaigns"></div></section>
+      <section class="card"><h2>Язык браузера</h2><div id="languages"></div></section>
+      <section class="card wide"><h2>Последние события <i>последние 150</i></h2><div style="overflow-x:auto"><table id="feed"></table></div></section>
+    </div>
+    <p class="note">
+      Ставьте метку на ссылки, и здесь будет видно, какая площадка приводит людей: <code>offreel.app/?s=ph</code> (Product Hunt), <code>?s=tiktok</code>, <code>?s=reddit</code>, <code>?s=x</code>, <code>?s=email</code>.
+      Подойдут и <code>utm_source</code> / <code>utm_campaign</code>. Встроенные браузеры TikTok, Instagram и Telegram определяются сами, даже без метки.<br>
+      «Нажали App Store» — клик по любой кнопке скачивания на сайте; сами установки видны в App Store Connect → App Analytics. Уникальные посетители считаются по коду, который меняется каждый день, поэтому один человек в разные дни — это разные посетители. Без cookies, IP-адреса не хранятся.
+    </p>
+  </div>
+</main>
+<script>
+// The token travels after # in the address, so it never reaches any server log.
+const token = location.hash.slice(1), $ = (id) => document.getElementById(id);
+const regions = new Intl.DisplayNames(["ru"], { type: "region" }), langs = new Intl.DisplayNames(["ru"], { type: "language" });
+const fmt = (n) => Number(n || 0).toLocaleString("ru-RU"), pct = (a, b) => (b ? Math.round((1000 * a) / b) / 10 : 0) + "%";
+const flag = (cc) => /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 127397 + c.charCodeAt(0))) : "🌐";
+const country = (cc) => { try { return /^[A-Z]{2}$/.test(cc) ? regions.of(cc) : "Неизвестно"; } catch { return cc; } };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const RU = { Desktop: "Компьютер", Mobile: "Телефон", Tablet: "Планшет", Direct: "Прямой заход", Internal: "Переход по сайту",
+  nav: "Меню (Download)", hero: "Первый экран", film: "Блок с фильмом", final: "Внизу страницы", footer: "Подвал", other: "Другое" };
+const ru = (s) => RU[s] || s;
+const SEC = { "1 statement": "Манифест", "2 story": "История (5 шагов)", "3 plan": "Your plan", "4 film": "Фильм", "5 apps": "Список приложений", "6 faq": "FAQ", "7 final": "Финал" };
+
+function rows(list, opts = {}) {
+  if (!list || !list.length) return `<div class="empty">Пока нет данных</div>`;
+  const max = Math.max(...list.map((r) => r[1])) || 1, top = list.slice(0, opts.limit || 12);
+  return `<div class="rows">${top.map(([k, v, extra]) => `<div class="row" style="--w:${(100 * v) / max}%"><span>${opts.label ? opts.label(k) : esc(ru(k))}</span>` +
+    `<span class="n">${fmt(v)}${extra != null ? `<small>${extra}</small>` : ""}</span></div>`).join("")}</div>`;
+}
+
+function chart(series) {
+  const svg = $("chart"), W = svg.clientWidth || 1000, H = 220, pad = 26, n = series.length;
+  const max = Math.max(1, ...series.map((s) => s.visitors));
+  const x = (i) => pad + ((W - pad * 2) * (i + 0.5)) / n, y = (v) => H - pad - ((H - pad * 2) * v) / max, bw = Math.max(3, ((W - pad * 2) / n) * 0.62);
+  const line = (k, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" points="${series.map((s, i) => `${x(i)},${y(s[k])}`).join(" ")}"/>` +
+    series.map((s, i) => `<circle cx="${x(i)}" cy="${y(s[k])}" r="${n > 40 ? 1.8 : 3}" fill="${col}"><title>${s.day}: ${s[k]}</title></circle>`).join("");
+  const ticks = [0, 0.5, 1].map((f) => `<line x1="${pad}" x2="${W - pad}" y1="${y(max * f)}" y2="${y(max * f)}" stroke="rgba(28,27,25,.08)"/><text x="2" y="${y(max * f) + 4}" fill="#8F8A82" font-size="11">${Math.round(max * f)}</text>`).join("");
+  const every = Math.ceil(n / 10), labels = series.map((s, i) => i % every ? "" : `<text x="${x(i)}" y="${H - 6}" fill="#8F8A82" font-size="11" text-anchor="middle">${s.day.slice(5)}</text>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = ticks + series.map((s, i) => `<rect x="${x(i) - bw / 2}" y="${y(s.visitors)}" width="${bw}" height="${H - pad - y(s.visitors)}" rx="3" fill="#CFC7BA"><title>${s.day}: ${s.visitors} посетителей, ${s.views} просмотров</title></rect>`).join("") +
+    line("iphoneVisitors", "#1C1B19") + line("appStoreClickers", "#C2602A") + labels;
+}
+
+const ago = (ts) => { const s = Math.round((Date.now() - ts) / 1000); return s < 60 ? `${s} с` : s < 3600 ? `${Math.round(s / 60)} мин` : s < 86400 ? `${Math.round(s / 3600)} ч` : `${Math.round(s / 86400)} д`; };
+
+function render(s) {
+  const t = s.totals;
+  $("range").textContent = s.days === 1 ? `сегодня, ${s.to}` : `${s.from} — ${s.to}`;
+  const kpi = (v, label, extra = "", hot = false) => `<div class="kpi${hot ? " hot" : ""}"><b>${v}</b><span>${label}</span>${extra ? `<em>${extra}</em>` : ""}</div>`;
+  $("kpis").innerHTML = kpi(fmt(t.visitors), "посетителей") + kpi(fmt(t.views), "просмотров") +
+    kpi(fmt(t.iphoneVisitors), "с iPhone", pct(t.iphoneVisitors, t.visitors)) +
+    kpi(fmt(t.appStoreClickers), "нажали App Store", pct(t.appStoreClickers, t.visitors), true) +
+    kpi(fmt(t.appStoreClicks), "кликов App Store всего") + kpi(fmt(t.planChanges), "раз меняли план");
+  chart(s.series);
+  const secMap = Object.fromEntries(s.sections);
+  const steps = [["Зашли", t.visitors], ["Дочитали историю", secMap["2 story"] || 0], ["Дошли до плана", secMap["3 plan"] || 0], ["Дошли до конца", secMap["7 final"] || 0], ["Нажали App Store", t.appStoreClickers]];
+  const top = steps[0][1] || 1;
+  $("funnel").innerHTML = steps.map(([l, v], i) => `<div class="step"><span>${l}</span><div class="bar" style="width:${Math.max(0.6, (100 * v) / top)}%"></div><b>${fmt(v)} <small>${pct(v, top)}</small></b></div>`).join("");
+  const asBy = Object.fromEntries(s.appStore.sources), asByC = Object.fromEntries(s.appStore.countries);
+  $("sources").innerHTML = rows(s.visits.sources.map(([k, v]) => [k, v, `${fmt(asBy[k] || 0)} → · ${pct(asBy[k] || 0, v)}`]));
+  $("sections").innerHTML = rows([...s.sections].sort((a, b) => a[0].localeCompare(b[0])), { label: (k) => esc(SEC[k] || k) });
+  $("placements").innerHTML = rows(s.appStore.placements);
+  $("countries").innerHTML = rows(s.visits.countries.map(([k, v]) => [k, v, `${fmt(asByC[k] || 0)} →`]), { label: (k) => `${flag(k)} ${esc(country(k))}`, limit: 15 });
+  $("cities").innerHTML = rows(s.visits.cities, { label: (k) => { const [c, city] = k.split("|"); return `${flag(c)} ${esc(city === "?" ? country(c) : city)}`; }, limit: 15 });
+  $("devices").innerHTML = rows(s.visits.devices); $("os").innerHTML = rows(s.visits.os); $("browsers").innerHTML = rows(s.visits.browsers);
+  const order = (list, keys) => keys.map((k) => [k, (list.find((r) => r[0] === k) || [k, 0])[1]]);
+  $("time").innerHTML = rows(order(s.visits.time, ["0-10s", "10-30s", "30-60s", "1-3m", "3m+"]), { label: (k) => ({ "0-10s": "до 10 с", "10-30s": "10–30 с", "30-60s": "30–60 с", "1-3m": "1–3 мин", "3m+": "больше 3 мин" })[k] });
+  $("scroll").innerHTML = rows(order(s.visits.scroll, ["0", "25", "50", "75", "100"]), { label: (k) => k === "100" ? "до конца" : k === "0" ? "первый экран" : `≥ ${k}%` });
+  $("clicks").innerHTML = rows(s.clicks); $("plan").innerHTML = rows(s.plan);
+  $("referrers").innerHTML = rows(s.visits.referrers); $("campaigns").innerHTML = rows(s.visits.campaigns);
+  $("languages").innerHTML = rows(s.visits.languages, { label: (k) => { try { return esc(langs.of(k)); } catch { return esc(k); } } });
+  $("feed").innerHTML = `<tr><th>Когда</th><th>Событие</th><th>Где</th><th>Устройство</th><th>Источник</th></tr>` + (s.recent.length ? s.recent.map((r) =>
+    `<tr><td>${ago(r.ts)} назад</td><td><span class="tag ${r.k}">${r.k === "as" ? "App Store · " + esc(ru(r.p)) : "Визит"}</span></td>` +
+    `<td>${r.c ? `${flag(r.c)} ${esc(r.city || country(r.c))}` : ""}</td><td>${esc([ru(r.dev), r.os, r.br].filter(Boolean).join(" · "))}</td><td>${esc(ru(r.src || ""))}</td></tr>`).join("")
+    : `<tr><td colspan="5" class="empty">Пока нет событий</td></tr>`);
+}
+
+let days = 7;
+async function load() {
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", +b.dataset.d === days));
+  try {
+    const r = await fetch(`/api/stats?token=${encodeURIComponent(token)}&days=${days}`);
+    if (!r.ok) throw r.status;
+    render(await r.json()); $("app").hidden = false; $("err").hidden = true;
+  } catch { $("err").hidden = false; $("err").textContent = "Откройте эту страницу по своей ссылке со статистикой."; }
+}
+$("tabs").addEventListener("click", (e) => { if (e.target.dataset.d) { days = +e.target.dataset.d; load(); } });
+
+// This browser is the owner's: its visits and clicks are left out of the numbers.
+const ownerBtn = $("owner");
+const isOwner = () => { try { return !!localStorage.getItem("offreel-owner"); } catch { return false; } };
+const paint = () => { ownerBtn.classList.toggle("on", isOwner()); ownerBtn.textContent = isOwner() ? "✓ Мои визиты не считаются" : "Не считать мои визиты на этом устройстве"; };
+ownerBtn.addEventListener("click", () => { try { isOwner() ? localStorage.removeItem("offreel-owner") : localStorage.setItem("offreel-owner", "1"); } catch {} paint(); });
+if (token) { try { localStorage.setItem("offreel-owner", "1"); } catch {} }
+paint(); load();
+setInterval(() => { if (document.visibilityState === "visible") load(); }, 60000);
+</script>
+</body>
+</html>
