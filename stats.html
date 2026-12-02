@@ -89,6 +89,7 @@ th { color: var(--dim); font-weight: 500; font-size: 12px; }
       <section class="card"><h2>Сайты-источники</h2><div id="referrers"></div></section>
       <section class="card"><h2>Кампании <i>utm_campaign</i></h2><div id="campaigns"></div></section>
       <section class="card"><h2>Язык браузера</h2><div id="languages"></div></section>
+      <section class="card wide"><h2>Заявки авторов <i id="appsN"></i></h2><div style="overflow-x:auto"><table id="apps"></table></div></section>
       <section class="card wide"><h2>Последние события <i>последние 150</i></h2><div style="overflow-x:auto"><table id="feed"></table></div></section>
     </div>
     <p class="note">
@@ -182,7 +183,17 @@ const isOwner = () => { try { return !!localStorage.getItem("offreel-owner"); } 
 const paint = () => { ownerBtn.classList.toggle("on", isOwner()); ownerBtn.textContent = isOwner() ? "✓ Мои визиты не считаются" : "Не считать мои визиты на этом устройстве"; };
 ownerBtn.addEventListener("click", () => { try { isOwner() ? localStorage.removeItem("offreel-owner") : localStorage.setItem("offreel-owner", "1"); } catch {} paint(); });
 if (token) { try { localStorage.setItem("offreel-owner", "1"); } catch {} }
-paint(); load();
+paint(); load(); loadApps();
+async function loadApps() {
+  try {
+    const r = await fetch(`/api/apps?token=${encodeURIComponent(token)}`); if (!r.ok) return;
+    const { apps } = await r.json(); $("appsN").textContent = apps.length ? `${apps.length}` : "";
+    $("apps").innerHTML = `<tr><th>Когда</th><th>Автор</th><th>Подписчики</th><th>Страна</th><th>Почта</th><th>Лучший ролик</th><th>Форматы</th><th>Откуда</th></tr>` + (apps.length ? apps.map((a) =>
+      `<tr><td>${ago(a.ts)} назад</td><td><b>${esc(a.platform)}</b> @${esc(a.handle)}${a.name ? `<br><small>${esc(a.name)}</small>` : ""}${a.iphone ? "" : " <small>(нет iPhone)</small>"}</td><td>${esc(a.followers)}</td>` +
+      `<td>${esc(a.country)}${a.geo ? ` · ${flag(a.geo)}` : ""}</td><td><a href="mailto:${esc(a.email)}">${esc(a.email)}</a></td><td>${a.best ? `<a href="${esc(a.best)}" target="_blank" rel="noopener">открыть</a>` : ""}</td>` +
+      `<td>${esc((a.formats || []).join(", "))}${a.note ? `<br><small>${esc(a.note)}</small>` : ""}</td><td>${esc(a.src || "")}</td></tr>`).join("") : `<tr><td colspan="8" class="empty">Пока нет заявок</td></tr>`);
+  } catch {}
+}
 setInterval(() => { if (document.visibilityState === "visible") load(); }, 60000);
 </script>
 </body>
