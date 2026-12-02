@@ -32,7 +32,7 @@
     if (!en.isIntersecting) return;
     const s = en.target.dataset.sec; if (seen[s]) return; seen[s] = 1; send({ t: "sec", s });
   }), { threshold: 0.3 });
-  [["#statement", "1 statement"], ["#how", "2 story"], ["#plan", "3 plan"], ["#film", "4 film"], [".works", "5 apps"], ["#faq", "6 faq"], [".final", "7 final"]]
+  [["#statement", "1 statement"], ["#how .pin", "2 story"], ["#plan", "3 plan"], ["#film", "4 film"], [".works", "5 apps"], ["#faq", "6 faq"], [".final", "7 final"]]
     .forEach(([sel, name]) => { const el = document.querySelector(sel); if (el) { el.dataset.sec = name; io.observe(el); } });
 
   let deepest = 0, done = false;
