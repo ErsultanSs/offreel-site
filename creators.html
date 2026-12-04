@@ -150,10 +150,7 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
       <label>Handle <small>(@yourname)</small><input name="handle" required maxlength="60" placeholder="@"></label>
       <label>Followers<select name="followers"><option>Under 1K</option><option>1K–10K</option><option>10K–50K</option><option>50K–200K</option><option>200K+</option></select></label>
       <label>Country<select name="country"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option><option>Other</option></select></label>
-      <label class="full">Link to a video of you talking to the camera <small>(any topic)</small><input name="best" type="url" maxlength="200" placeholder="https://"></label>
-      <label class="full check"><input type="checkbox" name="talking">I've posted talking-to-camera videos before</label>
-      <label class="full check"><input type="checkbox" name="iphone" checked>I have an iPhone to film the app</label>
-      <label class="full check"><input type="checkbox" name="face" required>I'll be on camera (my face, my voice, no AI avatars)</label>
+      <label class="full">Link to a video of you talking to the camera <small>(any topic)</small><input name="best" type="url" required maxlength="300" placeholder="https://"></label>
       <label class="full">Anything else? <small>(optional)</small><textarea name="note" rows="3" maxlength="600"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="full" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button type="submit">Send application</button><span id="msg" role="status"></span></div>
@@ -177,10 +174,8 @@ const src = new URLSearchParams(location.search).get('s') || new URLSearchParams
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const d = new FormData(f), body = Object.fromEntries(d.entries());
-  body.formats = [d.get('talking') === 'on' ? 'talking-head before' : 'new to talking-head']; body.iphone = d.get('iphone') === 'on'; body.src = src;
-  body.face = d.get('face') === 'on';
-  if (!body.email || !body.handle) { msg.className = 'err'; msg.textContent = 'Please add your email and handle.'; return; }
-  if (!body.face) { msg.className = 'err'; msg.textContent = 'We only work with creators who appear on camera.'; return; }
+  body.src = src;
+  if (!body.email || !body.handle || !body.best) { msg.className = 'err'; msg.textContent = 'Please add your email, handle and a link to a video of you talking to the camera.'; return; }
   const btn = f.querySelector('button'); btn.disabled = true; msg.className = ''; msg.textContent = 'Sending…';
   try {
     const r = await fetch('/api/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
