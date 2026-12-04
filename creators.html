@@ -115,23 +115,30 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
 
   <section>
     <span class="kicker">What to make</span>
-    <h2>Videos that feel like your posts, not ads.</h2>
+    <h2>You, talking to the camera.</h2>
+    <p class="lede" style="max-width:52ch">One vertical selfie video, 20–40 seconds, filmed like a normal story. No studio, no script reading — tell it like you'd tell a friend. The app appears for a few seconds; the story is yours.</p>
     <ul class="ideas">
-      <li><b>"Instagram without Reels exists."</b><span>Screen-record the real app, then the same feed in Offreel.</span></li>
-      <li><b>POV: you opened Instagram to reply to one DM</b><span>…and it's 1 AM. Then try again with Offreel.</span></li>
-      <li><b>The habit tap</b><span>Your thumb opens Instagram out of habit — Offreel's screen catches it.</span></li>
-      <li><b>I tried no Reels for 7 days</b><span>Honest review with your real screen time. Only real results.</span></li>
-      <li><b>Study / work lock-in</b><span>Start a Focus session, every feed locked until you're done.</span></li>
-      <li><b>Your own idea</b><span>If you know your audience, pitch us. Best ideas get a bonus.</span></li>
+      <li><b>0–2 s · Hook</b><span>Your face and one line — said out loud and on screen.</span></li>
+      <li><b>2–15 s · Your story</b><span>The hour lost after "just one DM". The 1 AM scroll. Deleting Instagram and getting it back.</span></li>
+      <li><b>15–25 s · Show it</b><span>Hold your phone up: Instagram with no Reels tab, or your thumb tapping Instagram and landing in Offreel.</span></li>
+      <li><b>25–40 s · How it feels</b><span>What changed for you — then "It's called Offreel, it's on the App Store."</span></li>
+    </ul>
+    <h3 style="margin-top:36px;font-size:22px">Hooks that work</h3>
+    <ul class="ideas">
+      <li><b>"Remember when Instagram was just your friends?"</b></li>
+      <li><b>"I didn't delete Instagram. I deleted Reels."</b></li>
+      <li><b>"I tried every screen time app. This is the only one I kept."</b></li>
+      <li><b>"Big Tech doesn't want you using Instagram like this."</b></li>
+      <li><b>"I opened Instagram to reply to one message and lost an hour."</b></li>
+      <li><b>"This app makes social media feel like 2016 again."</b></li>
     </ul>
     <ul class="rules">
-      <li><b style="color:var(--ink)">Your face must be on camera.</b> No faceless videos, AI avatars or cloned voices — people trust real people.</li>
-      <li>Vertical, 7–30 seconds, hook in the first 2 seconds.</li>
+      <li><b style="color:var(--ink)">Your face must be on camera, in your own voice.</b> No faceless videos, AI avatars or cloned voices — people trust real people.</li>
+      <li>Use the app for a few days first. Real experience and real numbers only.</li>
+      <li>Big, readable captions burned in.</li>
       <li>Mark it as a paid partnership (required by the FTC).</li>
-      <li>Real experience and real numbers only — no fake claims.</li>
-      <li>Don't say it's an official Instagram or YouTube feature.</li>
-      <li>Don't show other people's private messages.</li>
-      <li>We may ask for a Spark Ads code to boost videos that do well.</li>
+      <li>Don't say it's an official Instagram or YouTube feature, and don't show other people's private messages.</li>
+      <li><b style="color:var(--ink)">Ad rights:</b> Instagram Partnership ad access or a TikTok Spark Ads code (30 days), so we can boost videos that do well. Organic views still count toward your bonus.</li>
     </ul>
   </section>
 
@@ -145,18 +152,11 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
       <label>Handle <small>(@yourname)</small><input name="handle" required maxlength="60" placeholder="@"></label>
       <label>Followers<select name="followers"><option>Under 1K</option><option>1K–10K</option><option>10K–50K</option><option>50K–200K</option><option>200K+</option></select></label>
       <label>Country<select name="country"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option><option>Other</option></select></label>
-      <label class="full">Link to your best video with your face <small>(any topic)</small><input name="best" type="url" maxlength="200" placeholder="https://"></label>
-      <div class="full"><label>What would you like to make?</label>
-        <div class="chips">
-          <label><input type="checkbox" name="formats" value="before-after">Before / after</label>
-          <label><input type="checkbox" name="formats" value="pov">POV skit</label>
-          <label><input type="checkbox" name="formats" value="habit-tap">Habit tap</label>
-          <label><input type="checkbox" name="formats" value="7-day">7-day challenge</label>
-          <label><input type="checkbox" name="formats" value="study">Study / work</label>
-          <label><input type="checkbox" name="formats" value="own">My own idea</label>
-        </div></div>
+      <label class="full">Link to a video of you talking to the camera <small>(any topic)</small><input name="best" type="url" maxlength="200" placeholder="https://"></label>
+      <label class="full check"><input type="checkbox" name="talking">I've posted talking-to-camera videos before</label>
       <label class="full check"><input type="checkbox" name="iphone" checked>I have an iPhone to film the app</label>
       <label class="full check"><input type="checkbox" name="face" required>I'll be on camera (my face, my voice — no AI avatars)</label>
+      <label class="full check"><input type="checkbox" name="ads" checked>OK to give Partnership ad / Spark Ads access for videos that do well</label>
       <label class="full">Anything else? <small>(optional)</small><textarea name="note" rows="3" maxlength="600"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="full" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button type="submit">Send application</button><span id="msg" role="status"></span></div>
@@ -180,7 +180,7 @@ const src = new URLSearchParams(location.search).get('s') || new URLSearchParams
 f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const d = new FormData(f), body = Object.fromEntries(d.entries());
-  body.formats = d.getAll('formats'); body.iphone = d.get('iphone') === 'on'; body.src = src;
+  body.formats = [d.get('talking') === 'on' ? 'talking-head before' : 'new to talking-head']; body.ads = d.get('ads') === 'on'; body.iphone = d.get('iphone') === 'on'; body.src = src;
   body.face = d.get('face') === 'on';
   if (!body.email || !body.handle) { msg.className = 'err'; msg.textContent = 'Please add your email and handle.'; return; }
   if (!body.face) { msg.className = 'err'; msg.textContent = 'We only work with creators who appear on camera.'; return; }
