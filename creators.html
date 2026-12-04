@@ -52,22 +52,48 @@ section h2{font-size:clamp(32px,4vw,52px)}
 .ideas li span{color:var(--ink-2)}
 .rules{margin-top:22px;columns:2;column-gap:30px;color:var(--ink-2);font-size:16px}
 .rules li{margin:0 0 10px 18px;break-inside:avoid}
-form{margin-top:30px;background:var(--paper-2);border-radius:28px;padding:28px;box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:1fr 1fr;gap:16px}
-label{display:block;font-size:14px;font-weight:650}
-label small{font-weight:500;color:var(--ink-3)}
-input,select,textarea{width:100%;margin-top:7px;font:16px var(--font);color:var(--ink);background:#fff;border:1px solid rgba(28,27,25,.14);border-radius:14px;padding:13px 14px;outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(194,96,42,.15)}
-.full{grid-column:1/-1}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
-.chips label{font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;background:#fff;border:1px solid rgba(28,27,25,.14);cursor:pointer}
-.chips input{width:auto;margin:0}
-.check{display:flex;gap:10px;align-items:center;font-weight:600}
-.check input{width:auto;margin:0}
+.apply{margin-top:30px;display:grid;grid-template-columns:.8fr 1.2fr;gap:16px;align-items:start}
+.apply-side{position:sticky;top:20px;background:#171715;color:#F4F0EA;border-radius:28px;padding:28px}
+.as-top{font-size:12px;font-weight:750;letter-spacing:.16em;opacity:.5}
+.steps{list-style:none;margin-top:20px;counter-reset:s;display:grid;gap:18px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;column-gap:12px}
+.steps li::before{content:counter(s);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:rgba(233,138,85,.18);color:var(--clay-2);font-weight:750;font-size:14px;display:flex;align-items:center;justify-content:center}
+.steps b{font-size:17px;letter-spacing:-.02em}
+.steps span{font-size:14px;opacity:.6;margin-top:2px}
+.as-fine{margin-top:24px;padding-top:18px;border-top:1px dashed rgba(244,240,234,.18);font-size:13.5px;opacity:.55}
+form{background:var(--paper-2);border-radius:28px;padding:30px;box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -40px rgba(70,45,25,.35);display:grid;gap:22px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fld{display:block}
+.lbl{display:block;font-size:13px;font-weight:700;color:var(--ink-2);letter-spacing:.01em;margin-bottom:9px}
+.lbl small{font-weight:500;color:var(--ink-3);margin-left:4px}
+input,textarea{width:100%;font:16px var(--font);color:var(--ink);background:#fff;border:1px solid rgba(28,27,25,.12);border-radius:14px;padding:14px 15px;outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:#B5AFA6}
+input:focus,textarea:focus{border-color:var(--clay);box-shadow:0 0 0 4px rgba(194,96,42,.13)}
+textarea{resize:vertical;min-height:96px}
+.affix{position:relative;display:block}
+.affix i{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:650;color:var(--ink-3);display:flex}
+.affix input{padding-left:38px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;height:42px;padding:0 16px;border-radius:999px;background:#fff;border:1px solid rgba(28,27,25,.12);font-size:15px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:all .15s;user-select:none}
+.seg span:hover{border-color:rgba(28,27,25,.3)}
+.seg input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper-2)}
+.seg input:focus-visible+span{box-shadow:0 0 0 4px rgba(194,96,42,.2)}
 .hp{position:absolute;left:-9999px}
-button{font:650 17px var(--font);background:var(--clay);color:#fff;border:0;border-radius:999px;padding:16px 28px;cursor:pointer}
+[hidden]{display:none!important}
+button{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;font:650 17px var(--font);background:var(--clay);color:#fff;border:0;border-radius:16px;cursor:pointer;transition:transform .15s,background .15s}
+button:hover{background:#B3561F}
+button:active{transform:scale(.99)}
 button[disabled]{opacity:.6}
-#msg{font-size:15px;font-weight:600;align-self:center}
-#msg.ok{color:#2E8B57} #msg.err{color:#B3261E}
+#msg{font-size:14px;font-weight:600;text-align:center;margin-top:-8px;min-height:1px}
+#msg:empty{display:none}
+#msg.err{color:#B3261E}
+.done{background:var(--paper-2);border-radius:28px;padding:48px 30px;text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+.done .tick{width:64px;height:64px;border-radius:50%;background:#2E8B57;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.done h3{font-size:30px}
+.done p{margin-top:10px;color:var(--ink-2)}
+@media(max-width:820px){.apply{grid-template-columns:1fr}.apply-side{position:static;order:2}.row2{grid-template-columns:1fr}form{padding:20px}}
 .faq details{border-bottom:1px solid var(--line);padding:16px 0}
 .faq summary{font-weight:650;font-size:19px;cursor:pointer;letter-spacing:-.02em}
 .faq p{margin-top:10px;color:var(--ink-2);font-size:16px}
@@ -143,18 +169,67 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
   <section id="apply">
     <span class="kicker">Apply</span>
     <h2>Tell us about you.</h2>
-    <form id="f" novalidate>
-      <label>Name<input name="name" autocomplete="name" maxlength="60"></label>
-      <label>Email<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
-      <label>Main platform<select name="platform"><option>TikTok</option><option>Instagram</option><option>YouTube Shorts</option><option>Other</option></select></label>
-      <label>Handle <small>(@yourname)</small><input name="handle" required maxlength="60" placeholder="@"></label>
-      <label>Followers<select name="followers"><option>Under 1K</option><option>1K–10K</option><option>10K–50K</option><option>50K–200K</option><option>200K+</option></select></label>
-      <label>Country<select name="country"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option><option>Other</option></select></label>
-      <label class="full">Link to a video of you talking to the camera <small>(any topic)</small><input name="best" type="url" required maxlength="300" placeholder="https://"></label>
-      <label class="full">Anything else? <small>(optional)</small><textarea name="note" rows="3" maxlength="600"></textarea></label>
-      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="full" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button type="submit">Send application</button><span id="msg" role="status"></span></div>
-    </form>
+    <div class="apply">
+      <aside class="apply-side">
+        <div class="as-top">WHAT HAPPENS NEXT</div>
+        <ol class="steps">
+          <li><b>We watch your video</b><span>Usually the same day.</span></li>
+          <li><b>You get Offreel Pro + a one-page brief</b><span>Within 48 hours, by email.</span></li>
+          <li><b>Paid test: 5 videos × $10</b><span>Then $30 per video, plus view bonuses up to $600.</span></li>
+        </ol>
+        <p class="as-fine">No minimum followers. No agency. You keep your account and your voice.</p>
+      </aside>
+      <form id="f" novalidate>
+        <div class="row2">
+          <label class="fld"><span class="lbl">Name</span><input name="name" autocomplete="name" maxlength="60" placeholder="Alex"></label>
+          <label class="fld"><span class="lbl">Email</span><input name="email" type="email" autocomplete="email" required maxlength="120" placeholder="you@email.com"></label>
+        </div>
+
+        <div class="fld"><span class="lbl">Where do you post most?</span>
+          <div class="seg">
+            <label><input type="radio" name="platform" value="TikTok" checked><span>TikTok</span></label>
+            <label><input type="radio" name="platform" value="Instagram"><span>Instagram</span></label>
+            <label><input type="radio" name="platform" value="YouTube Shorts"><span>YouTube Shorts</span></label>
+          </div>
+        </div>
+
+        <label class="fld"><span class="lbl">Your handle</span>
+          <span class="affix"><i>@</i><input name="handle" required maxlength="60" placeholder="yourname" autocapitalize="none" autocorrect="off"></span></label>
+
+        <div class="fld"><span class="lbl">Followers</span>
+          <div class="seg">
+            <label><input type="radio" name="followers" value="Under 1K" checked><span>Under 1K</span></label>
+            <label><input type="radio" name="followers" value="1K–10K"><span>1K–10K</span></label>
+            <label><input type="radio" name="followers" value="10K–50K"><span>10K–50K</span></label>
+            <label><input type="radio" name="followers" value="50K+"><span>50K+</span></label>
+          </div>
+        </div>
+
+        <div class="fld"><span class="lbl">Where is your audience?</span>
+          <div class="seg">
+            <label><input type="radio" name="country" value="United States" checked><span>🇺🇸 US</span></label>
+            <label><input type="radio" name="country" value="Canada"><span>🇨🇦 Canada</span></label>
+            <label><input type="radio" name="country" value="United Kingdom"><span>🇬🇧 UK</span></label>
+            <label><input type="radio" name="country" value="Australia"><span>🇦🇺 Australia</span></label>
+            <label><input type="radio" name="country" value="Other"><span>Other</span></label>
+          </div>
+        </div>
+
+        <label class="fld"><span class="lbl">A video of you talking to the camera <small>any topic</small></span>
+          <span class="affix"><i><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></i><input name="best" type="url" required maxlength="300" placeholder="tiktok.com/@you/video/…"></span></label>
+
+        <label class="fld"><span class="lbl">Anything else? <small>optional</small></span><textarea name="note" rows="3" maxlength="600" placeholder="What you usually post, ideas for Offreel, links…"></textarea></label>
+
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button type="submit"><span>Send application</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p id="msg" role="status"></p>
+      </form>
+      <div class="done" id="done" hidden>
+        <div class="tick"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h3>Application sent.</h3>
+        <p>Thanks! We'll watch your video and reply by email within 48 hours.</p>
+      </div>
+    </div>
   </section>
 
   <section class="faq">
@@ -180,7 +255,7 @@ f.addEventListener('submit', async (e) => {
   try {
     const r = await fetch('/api/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.ok) { f.reset(); msg.className = 'ok'; msg.textContent = 'Thanks! We\'ll reply within 48 hours.'; try { navigator.sendBeacon('/api/hit', JSON.stringify({ t: 'cl', w: 'creator apply', p: location.pathname, u: src })); } catch {} }
+    if (r.ok && j.ok) { f.hidden = true; document.getElementById('done').hidden = false; document.getElementById('done').scrollIntoView({ behavior: 'smooth', block: 'center' }); try { navigator.sendBeacon('/api/hit', JSON.stringify({ t: 'cl', w: 'creator apply', p: location.pathname, u: src })); } catch {} }
     else { msg.className = 'err'; msg.textContent = j.error || 'Something went wrong. Try again?'; }
   } catch { msg.className = 'err'; msg.textContent = 'Network error. Try again?'; }
   btn.disabled = false;
