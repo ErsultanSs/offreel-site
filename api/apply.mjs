@@ -2,6 +2,8 @@
 import { pipe, P } from "./_store.mjs";
 import { clean, geo, visitor, ua } from "./_track.mjs";
 
+// Free text keeps its colons (links), unlike counter field names.
+const text = (v, n) => String(v || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 
 export async function POST(request) {
@@ -18,9 +20,9 @@ export async function POST(request) {
     const g = geo(request);
     const app = {
       ts: Date.now(), name: clean(b.name, 60), email, handle, platform: clean(b.platform, 20),
-      followers: clean(b.followers, 20), country: clean(b.country, 40), best: clean(b.best, 200),
+      followers: clean(b.followers, 20), country: clean(b.country, 40), best: text(b.best, 300), face: !!b.face,
       formats: Array.isArray(b.formats) ? b.formats.map((f) => clean(f, 30)).slice(0, 6) : [],
-      iphone: !!b.iphone, note: clean(b.note, 600), src: clean(b.src, 40), geo: g.c, city: g.city,
+      iphone: !!b.iphone, note: text(b.note, 600), src: clean(b.src, 40), geo: g.c, city: g.city,
     };
     await pipe([["LPUSH", `${P}apps`, JSON.stringify(app)], ["LTRIM", `${P}apps`, 0, 1999], ["HINCRBY", `${P}a:${new Date().toISOString().slice(0, 10)}`, "apply", 1]]);
     return json({ ok: true });

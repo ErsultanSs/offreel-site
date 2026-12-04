@@ -86,9 +86,9 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
     <div>
       <span class="kicker">Paid creator program</span>
       <h1>Get paid to make videos about <span>Offreel.</span></h1>
-      <p class="lede">Offreel is an iPhone app that keeps Instagram and YouTube but removes Reels and Shorts. Make short, honest videos about it — we pay per video, plus bonuses when they take off.</p>
+      <p class="lede">Offreel is an iPhone app that keeps Instagram and YouTube but removes Reels and Shorts. Film short, honest videos with your face on camera — we pay per video, plus bonuses when they take off.</p>
       <a class="cta" href="#apply">Apply in 2 minutes</a>
-      <ul class="facts"><li>No minimum followers</li><li>Paid per video</li><li>Free Offreel Pro</li><li>You keep creative control</li></ul>
+      <ul class="facts"><li>Your face on camera</li><li>No minimum followers</li><li>Paid per video</li><li>Free Offreel Pro</li><li>You keep creative control</li></ul>
     </div>
     <div class="pay" aria-label="Pay">
       <div class="top">PER VIDEO</div>
@@ -125,6 +125,7 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
       <li><b>Your own idea</b><span>If you know your audience, pitch us. Best ideas get a bonus.</span></li>
     </ul>
     <ul class="rules">
+      <li><b style="color:var(--ink)">Your face must be on camera.</b> No faceless videos, AI avatars or cloned voices — people trust real people.</li>
       <li>Vertical, 7–30 seconds, hook in the first 2 seconds.</li>
       <li>Mark it as a paid partnership (required by the FTC).</li>
       <li>Real experience and real numbers only — no fake claims.</li>
@@ -144,7 +145,7 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
       <label>Handle <small>(@yourname)</small><input name="handle" required maxlength="60" placeholder="@"></label>
       <label>Followers<select name="followers"><option>Under 1K</option><option>1K–10K</option><option>10K–50K</option><option>50K–200K</option><option>200K+</option></select></label>
       <label>Country<select name="country"><option>United States</option><option>Canada</option><option>United Kingdom</option><option>Australia</option><option>Other</option></select></label>
-      <label class="full">Link to your best video <small>(any topic)</small><input name="best" type="url" maxlength="200" placeholder="https://"></label>
+      <label class="full">Link to your best video with your face <small>(any topic)</small><input name="best" type="url" maxlength="200" placeholder="https://"></label>
       <div class="full"><label>What would you like to make?</label>
         <div class="chips">
           <label><input type="checkbox" name="formats" value="before-after">Before / after</label>
@@ -155,6 +156,7 @@ footer{padding:40px 0 50px;color:var(--ink-3);font-size:13px}
           <label><input type="checkbox" name="formats" value="own">My own idea</label>
         </div></div>
       <label class="full check"><input type="checkbox" name="iphone" checked>I have an iPhone to film the app</label>
+      <label class="full check"><input type="checkbox" name="face" required>I'll be on camera (my face, my voice — no AI avatars)</label>
       <label class="full">Anything else? <small>(optional)</small><textarea name="note" rows="3" maxlength="600"></textarea></label>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="full" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><button type="submit">Send application</button><span id="msg" role="status"></span></div>
@@ -179,7 +181,9 @@ f.addEventListener('submit', async (e) => {
   e.preventDefault();
   const d = new FormData(f), body = Object.fromEntries(d.entries());
   body.formats = d.getAll('formats'); body.iphone = d.get('iphone') === 'on'; body.src = src;
+  body.face = d.get('face') === 'on';
   if (!body.email || !body.handle) { msg.className = 'err'; msg.textContent = 'Please add your email and handle.'; return; }
+  if (!body.face) { msg.className = 'err'; msg.textContent = 'We only work with creators who appear on camera.'; return; }
   const btn = f.querySelector('button'); btn.disabled = true; msg.className = ''; msg.textContent = 'Sending…';
   try {
     const r = await fetch('/api/apply', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });

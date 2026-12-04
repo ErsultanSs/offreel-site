@@ -187,9 +187,10 @@ paint(); load(); loadApps();
 async function loadApps() {
   try {
     const r = await fetch(`/api/apps?token=${encodeURIComponent(token)}`); if (!r.ok) return;
-    const { apps } = await r.json(); $("appsN").textContent = apps.length ? `${apps.length}` : "";
+    const { apps } = await r.json();
+    apps.forEach((x) => { x.best = String(x.best || "").replace(/^(https?) \/\//, "$1://"); }); $("appsN").textContent = apps.length ? `${apps.length}` : "";
     $("apps").innerHTML = `<tr><th>Когда</th><th>Автор</th><th>Подписчики</th><th>Страна</th><th>Почта</th><th>Лучший ролик</th><th>Форматы</th><th>Откуда</th></tr>` + (apps.length ? apps.map((a) =>
-      `<tr><td>${ago(a.ts)} назад</td><td><b>${esc(a.platform)}</b> @${esc(a.handle)}${a.name ? `<br><small>${esc(a.name)}</small>` : ""}${a.iphone ? "" : " <small>(нет iPhone)</small>"}</td><td>${esc(a.followers)}</td>` +
+      `<tr><td>${ago(a.ts)} назад</td><td><b>${esc(a.platform)}</b> @${esc(a.handle)}${a.name ? `<br><small>${esc(a.name)}</small>` : ""}${a.iphone ? "" : " <small>(нет iPhone)</small>"}${a.face === false ? " <small>(без лица)</small>" : ""}</td><td>${esc(a.followers)}</td>` +
       `<td>${esc(a.country)}${a.geo ? ` · ${flag(a.geo)}` : ""}</td><td><a href="mailto:${esc(a.email)}">${esc(a.email)}</a></td><td>${a.best ? `<a href="${esc(a.best)}" target="_blank" rel="noopener">открыть</a>` : ""}</td>` +
       `<td>${esc((a.formats || []).join(", "))}${a.note ? `<br><small>${esc(a.note)}</small>` : ""}</td><td>${esc(a.src || "")}</td></tr>`).join("") : `<tr><td colspan="8" class="empty">Пока нет заявок</td></tr>`);
   } catch {}
